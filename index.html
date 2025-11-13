@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTJ Singing for Sanity</title>
+  <style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  background: linear-gradient(135deg, #e8f4f8 0%, #f0f9ff 50%, #fef3e2 100%);
+  color: #1a2942;
+  line-height: 1.6;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.app-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 2rem;
+  color: #0369a1;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: #475569;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.grid {
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.panel h3 {
+  margin: 0.5rem 0 0.25rem 0;
+  font-size: 1.1rem;
+  color: #0c4a6e;
+  font-weight: 600;
+}
+
+.panel-intro {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: #334155;
+}
+
+select,
+input[type="number"] {
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 2px solid #cbd5e1;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #ffffff;
+}
+
+select:focus,
+input[type="number"]:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+select:hover,
+input[type="number"]:hover {
+  border-color: #94a3b8;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #0ea5e9;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(14, 165, 233, 0.25);
+  min-height: 44px;
+}
+
+button:hover {
+  background: #0284c7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(14, 165, 233, 0.3);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(14, 165, 233, 0.25);
+}
+
+button.ghost {
+  background: #f1f5f9;
+  color: #475569;
+  box-shadow: none;
+}
+
+button.ghost:hover {
+  background: #e2e8f0;
+}
+
+button.mic-btn {
+  background: #64748b;
+  font-size: 1.1rem;
+}
+
+button.mic-btn:hover {
+  background: #475569;
+}
+
+button.mic-btn.active {
+  background: #10b981;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+button.tone-btn {
+  background: #8b5cf6;
+}
+
+button.tone-btn:hover {
+  background: #7c3aed;
+}
+
+button.tone-btn.playing {
+  background: #ef4444;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+}
+
+.small {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.status-line {
+  font-size: 1rem;
+  margin: 0.25rem 0;
+  color: #334155;
+}
+
+.note-display {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: #0c4a6e;
+  padding: 0.5rem;
+  background: #f0f9ff;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.feedback-text {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  background: #fef3c7;
+  border-left: 4px solid #fbbf24;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  color: #78350f;
+  line-height: 1.5;
+}
+
+.breath-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.breath-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 600px) {
+  .breath-inputs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.breath-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.breath-visual {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+.breath-circle {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #ffffff, #bfdbfe, #93c5fd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: scale(1);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
+  position: relative;
+}
+
+.breath-circle::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.breath-circle[data-phase="inhale"]::after {
+  opacity: 0.3;
+}
+
+.breath-circle span {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #0c4a6e;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.breath-circle[data-phase="inhale"] {
+  background: radial-gradient(circle at 35% 25%, #ffffff, #93c5fd, #60a5fa);
+}
+
+.breath-circle[data-phase="hold1"],
+.breath-circle[data-phase="hold2"] {
+  background: radial-gradient(circle at 35% 25%, #ffffff, #a5f3fc, #67e8f9);
+}
+
+.breath-circle[data-phase="exhale"] {
+  background: radial-gradient(circle at 35% 25%, #ffffff, #e0f2fe, #bae6fd);
+}
+
+.breath-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.breath-info p {
+  margin: 0;
+}
+
+.singing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.pitch-meter-container {
+  margin: 1rem 0;
+}
+
+.meter-label {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #475569;
+  text-align: center;
+}
+
+.pitch-meter {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fecaca 0%, #fef3c7 20%, #d9f99d 40%, #d9f99d 60%, #fef3c7 80%, #fecaca 100%);
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pitch-meter-center-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  background: #059669;
+  transform: translateX(-1.5px);
+  z-index: 1;
+  box-shadow: 0 0 8px rgba(5, 150, 105, 0.5);
+}
+
+.pitch-marker {
+  position: absolute;
+  top: 4px;
+  width: 28px;
+  height: 32px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.6), 0 0 0 3px rgba(255, 255, 255, 0.8);
+  left: 50%;
+  transform: translateX(-50%);
+  transition: left 0.1s ease-out;
+  z-index: 2;
+}
+
+.meter-hint {
+  text-align: center;
+  margin: 0.5rem 0 0 0;
+  color: #64748b;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.stat-card {
+  padding: 0.75rem;
+  background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid #bae6fd;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.stat-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+
+.note-guide {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #f8fafc;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+}
+
+.note-guide summary {
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #475569;
+  padding: 0.25rem;
+  user-select: none;
+}
+
+.note-guide summary:hover {
+  color: #0ea5e9;
+}
+
+.note-list {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.note-pill {
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  min-width: 42px;
+  text-align: center;
+}
+
+.app-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  text-align: center;
+  border-top: 1px solid #e2e8f0;
+}
+
+.app-footer p {
+  margin: 0;
+  color: #64748b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #0ea5e9;
+  outline-offset: 2px;
+}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>RTJ Singing for Sanity</h1>
+      <p class="subtitle">
+        Breathwork + vocal practice for nervous system regulation. No judgment, just gentle progress.
+      </p>
+    </header>
+
+    <main class="grid">
+      <!-- BREATH TOOL -->
+      <section class="panel" id="breath-tool">
+        <h2>Breath Trainer</h2>
+        <p class="panel-intro">
+          Pick a preset and follow the circle. Breathe through your nose when possible.
+        </p>
+
+        <div class="breath-controls">
+          <label>
+            Preset
+            <select id="presetSelect">
+              <option value="custom">Custom</option>
+              <option value="calm4" selected>4-4 Calm (nose breathing)</option>
+              <option value="box4">Box 4-4-4-4 (focus)</option>
+              <option value="478">4-7-8 (sleep/anxiety)</option>
+              <option value="singing">6-2-6 (vocal warmup)</option>
+              <option value="co2">4-2-8-2 (CO₂ tolerance)</option>
+            </select>
+          </label>
+
+          <div class="breath-inputs">
+            <label>
+              Inhale (s)
+              <input type="number" id="inhaleInput" min="1" max="20" step="0.5" value="4" />
+            </label>
+            <label>
+              Hold 1 (s)
+              <input type="number" id="hold1Input" min="0" max="20" step="0.5" value="0" />
+            </label>
+            <label>
+              Exhale (s)
+              <input type="number" id="exhaleInput" min="1" max="20" step="0.5" value="4" />
+            </label>
+            <label>
+              Hold 2 (s)
+              <input type="number" id="hold2Input" min="0" max="20" step="0.5" value="0" />
+            </label>
+          </div>
+
+          <div class="breath-buttons">
+            <button id="startBreath">Start Breathing</button>
+            <button id="stopBreath">Pause</button>
+            <button id="resetBreath" class="ghost">Reset</button>
+          </div>
+        </div>
+
+        <div class="breath-visual">
+          <div id="breathCircle" class="breath-circle">
+            <span id="breathPhaseLabel">Ready</span>
+          </div>
+        </div>
+
+        <div class="breath-info">
+          <p id="breathTimerText">Session time: 0s</p>
+          <p id="breathCycleText">Breaths completed: 0</p>
+          <p id="breathFeedback" class="feedback-text">
+            Choose a preset and press Start when you're ready.
+          </p>
+        </div>
+      </section>
+
+      <!-- SINGING TOOL -->
+      <section class="panel" id="singing-tool">
+        <h2>Vocal Practice</h2>
+        <p class="panel-intro">
+          Turn on the mic, pick your comfortable range, and practice sustaining notes. 
+          Aim for 8+ seconds without wobbling.
+        </p>
+
+        <div class="singing-controls">
+          <button id="micToggle" class="mic-btn">🎙️ Turn Mic On</button>
+
+          <label>
+            Your comfortable range
+            <select id="voiceRange">
+              <option value="low">Lower voice (C3-C4)</option>
+              <option value="mid" selected>Middle range (G3-G4)</option>
+              <option value="high">Higher voice (C4-C5)</option>
+            </select>
+          </label>
+
+          <label>
+            Target note to practice
+            <select id="targetNote"></select>
+          </label>
+
+          <button id="playTone" class="tone-btn">▶ Play Target Tone</button>
+        </div>
+
+        <p id="micStatus" class="status-line">Microphone: Off (press button to start)</p>
+        <p id="noteReadout" class="status-line note-display">Listening... waiting for your voice</p>
+
+        <div class="pitch-meter-container">
+          <p class="meter-label">Keep the dot near center:</p>
+          <div class="pitch-meter">
+            <div class="pitch-meter-center-line"></div>
+            <div id="pitchMarker" class="pitch-marker"></div>
+          </div>
+          <p id="pitchHint" class="small meter-hint">
+            ← Too flat | Just right | Too sharp →
+          </p>
+        </div>
+
+        <div class="singing-stats">
+          <h3>Your Progress</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Current hold:</span>
+              <span id="sustainCurrent" class="stat-value">0.0s</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Best today:</span>
+              <span id="sustainBest" class="stat-value">0.0s</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Practice attempts:</span>
+              <span id="sustainAttempts" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Nervous system:</span>
+              <span id="vagalState" class="stat-value">Warming up</span>
+            </div>
+          </div>
+          <p id="encouragement" class="feedback-text">
+            Even 3-4 seconds is progress. You're building capacity.
+          </p>
+        </div>
+
+        <details class="note-guide">
+          <summary><strong>📖 Note reference guide</strong></summary>
+          <div class="note-list" id="noteGuideList"></div>
+          <p class="small">These are just reference points - your voice is unique!</p>
+        </details>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p class="small">
+        RTJ Singing for Sanity v2.0 – Progress over perfection. Your nervous system will thank you.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  // =========================
+  // BREATH TOOL
+  // =========================
+  const presetSelect = document.getElementById("presetSelect");
+  const inhaleInput = document.getElementById("inhaleInput");
+  const hold1Input = document.getElementById("hold1Input");
+  const exhaleInput = document.getElementById("exhaleInput");
+  const hold2Input = document.getElementById("hold2Input");
+  const startBreathBtn = document.getElementById("startBreath");
+  const stopBreathBtn = document.getElementById("stopBreath");
+  const resetBreathBtn = document.getElementById("resetBreath");
+
+  const breathCircle = document.getElementById("breathCircle");
+  const breathPhaseLabel = document.getElementById("breathPhaseLabel");
+  const breathTimerText = document.getElementById("breathTimerText");
+  const breathCycleText = document.getElementById("breathCycleText");
+  const breathFeedback = document.getElementById("breathFeedback");
+
+  const breathPresets = {
+    calm4: { 
+      inhale: 4, hold1: 0, exhale: 4, hold2: 0, 
+      desc: "Basic 4-4 nose breathing for gentle calming." 
+    },
+    box4: { 
+      inhale: 4, hold1: 4, exhale: 4, hold2: 4, 
+      desc: "Box breathing – even rhythm for focus and grounding." 
+    },
+    "478": { 
+      inhale: 4, hold1: 7, exhale: 8, hold2: 0, 
+      desc: "4-7-8 breath – helps with sleep and anxiety reduction." 
+    },
+    singing: { 
+      inhale: 6, hold1: 2, exhale: 6, hold2: 0, 
+      desc: "Vocal warmup – longer breath for singing practice." 
+    },
+    co2: {
+      inhale: 4, hold1: 2, exhale: 8, hold2: 2,
+      desc: "CO₂ tolerance builder – extended exhale for vagal tone."
+    }
+  };
+
+  let breathIntervalId = null;
+  let breathRunning = false;
+  let breathStartTime = 0;
+  let breathElapsed = 0;
+  let breathCycles = 0;
+
+  function applyPreset(name) {
+    if (name === "custom") {
+      breathFeedback.textContent = "Custom mode – adjust the timings to what feels comfortable.";
+      return;
+    }
+    const p = breathPresets[name];
+    if (!p) return;
+    
+    inhaleInput.value = p.inhale;
+    hold1Input.value = p.hold1;
+    exhaleInput.value = p.exhale;
+    hold2Input.value = p.hold2;
+    breathFeedback.textContent = p.desc;
+  }
+
+  presetSelect.addEventListener("change", () => {
+    applyPreset(presetSelect.value);
+  });
+
+  function getBreathDurations() {
+    const inhale = Math.max(0.5, parseFloat(inhaleInput.value) || 0);
+    const hold1 = Math.max(0, parseFloat(hold1Input.value) || 0);
+    const exhale = Math.max(0.5, parseFloat(exhaleInput.value) || 0);
+    const hold2 = Math.max(0, parseFloat(hold2Input.value) || 0);
+    return { inhale, hold1, exhale, hold2 };
+  }
+
+  function startBreath() {
+    const d = getBreathDurations();
+    const total = d.inhale + d.hold1 + d.exhale + d.hold2;
+    if (total < 1) {
+      breathFeedback.textContent = "Set at least 1 second total for your breathing cycle.";
+      return;
+    }
+
+    if (breathIntervalId) clearInterval(breathIntervalId);
+
+    breathRunning = true;
+    breathStartTime = performance.now();
+    breathCycles = 0;
+    breathElapsed = 0;
+
+    const phases = [];
+    if (d.inhale > 0) phases.push({ key: "inhale", label: "Breathe in (nose)", duration: d.inhale });
+    if (d.hold1 > 0) phases.push({ key: "hold1", label: "Hold gently", duration: d.hold1 });
+    if (d.exhale > 0) phases.push({ key: "exhale", label: "Breathe out (slow)", duration: d.exhale });
+    if (d.hold2 > 0) phases.push({ key: "hold2", label: "Empty pause", duration: d.hold2 });
+
+    if (phases.length === 0) {
+      breathFeedback.textContent = "All phases are zero – set at least one phase.";
+      breathRunning = false;
+      return;
+    }
+
+    let phaseIndex = 0;
+    let phaseElapsed = 0;
+    let lastTimestamp = performance.now();
+
+    function updateVisual() {
+      const now = performance.now();
+      const deltaTime = (now - lastTimestamp) / 1000; // seconds since last update
+      lastTimestamp = now;
+      
+      breathElapsed = (now - breathStartTime) / 1000;
+      phaseElapsed += deltaTime;
+
+      const currentPhase = phases[phaseIndex];
+      
+      // Phase progress (0 to 1)
+      const progress = Math.min(1, phaseElapsed / currentPhase.duration);
+
+      // Smooth circle scaling
+      let scale = 1;
+      if (currentPhase.key === "inhale") {
+        // Expand from 1.0 to 1.4
+        scale = 1.0 + (0.4 * progress);
+      } else if (currentPhase.key === "exhale") {
+        // Shrink from 1.4 to 1.0
+        scale = 1.4 - (0.4 * progress);
+      } else {
+        // Hold phases stay at expanded size
+        scale = 1.4;
+      }
+
+      breathCircle.style.transform = `scale(${scale.toFixed(3)})`;
+      breathCircle.setAttribute("data-phase", currentPhase.key);
+      breathPhaseLabel.textContent = currentPhase.label;
+
+      breathTimerText.textContent = `Session time: ${Math.floor(breathElapsed)}s`;
+      breathCycleText.textContent = `Breaths completed: ${breathCycles}`;
+
+      // Move to next phase
+      if (phaseElapsed >= currentPhase.duration) {
+        phaseIndex++;
+        phaseElapsed = 0;
+
+        if (phaseIndex >= phases.length) {
+          phaseIndex = 0;
+          breathCycles++;
+          breathCycleText.textContent = `Breaths completed: ${breathCycles}`;
+          
+          // Encouraging feedback every few cycles
+          if (breathCycles === 3) {
+            breathFeedback.textContent = "Nice! Three full breaths. Your nervous system is settling.";
+          } else if (breathCycles === 5) {
+            breathFeedback.textContent = "Five breaths in. You're building capacity with each cycle.";
+          } else if (breathCycles === 10) {
+            breathFeedback.textContent = "Ten breaths! Excellent work. Notice how you feel.";
+          }
+        }
+      }
+    }
+
+    breathFeedback.textContent = "Follow the circle. Don't push or strain – just breathe naturally.";
+    breathIntervalId = setInterval(updateVisual, 50); // 20fps for smooth animation
+    updateVisual(); // Start immediately
+  }
+
+  function stopBreath() {
+    if (breathIntervalId) {
+      clearInterval(breathIntervalId);
+      breathIntervalId = null;
+    }
+    if (breathRunning) {
+      breathRunning = false;
+      const minutes = Math.floor(breathElapsed / 60);
+      const seconds = Math.floor(breathElapsed % 60);
+      const timeStr = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+      
+      const summary =
+        breathCycles > 0
+          ? `Well done! You completed ${breathCycles} breath${breathCycles === 1 ? '' : 's'} in ${timeStr}.`
+          : `Paused after ${timeStr}. Even a few breaths make a difference.`;
+      breathFeedback.textContent = summary;
+    }
+    breathCircle.style.transform = "scale(1)";
+    breathCircle.removeAttribute("data-phase");
+    breathPhaseLabel.textContent = "Paused";
+  }
+
+  function resetBreath() {
+    stopBreath();
+    breathCycles = 0;
+    breathElapsed = 0;
+    breathTimerText.textContent = "Session time: 0s";
+    breathCycleText.textContent = "Breaths completed: 0";
+    breathPhaseLabel.textContent = "Ready";
+    breathFeedback.textContent = "Choose a preset and press Start when you're ready.";
+  }
+
+  startBreathBtn.addEventListener("click", startBreath);
+  stopBreathBtn.addEventListener("click", stopBreath);
+  resetBreathBtn.addEventListener("click", resetBreath);
+
+  // Initialize with default preset
+  applyPreset(presetSelect.value);
+
+  // =========================
+  // SINGING TOOL
+  // =========================
+  const micToggleBtn = document.getElementById("micToggle");
+  const micStatus = document.getElementById("micStatus");
+  const voiceRangeSelect = document.getElementById("voiceRange");
+  const targetNoteSelect = document.getElementById("targetNote");
+  const playToneBtn = document.getElementById("playTone");
+
+  const noteReadout = document.getElementById("noteReadout");
+  const pitchMarker = document.getElementById("pitchMarker");
+  const sustainCurrent = document.getElementById("sustainCurrent");
+  const sustainBest = document.getElementById("sustainBest");
+  const sustainAttempts = document.getElementById("sustainAttempts");
+  const vagalState = document.getElementById("vagalState");
+  const encouragement = document.getElementById("encouragement");
+  const noteGuideList = document.getElementById("noteGuideList");
+
+  let audioContext = null;
+  let analyser = null;
+  let micStream = null;
+  let micOn = false;
+  let micProcessing = false;
+
+  let osc = null;
+  let oscGain = null;
+  let oscPlaying = false;
+
+  let targetFreq = 261.63; // C4 default
+  let sustaining = false;
+  let sustainStart = 0;
+  let currentSustain = 0;
+  let bestSustain = 0;
+  let attempts = 0;
+  let lastFreq = 0;
+
+  const SUSTAIN_TOLERANCE_CENTS = 50; // Forgiving for shower singers!
+  const MAX_METER_CENTS = 100; // Display range
+
+  // Note system
+  const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+
+  function noteNumberToName(num) {
+    const idx = num % 12;
+    const octave = Math.floor(num / 12) - 1;
+    return NOTE_NAMES[idx] + octave;
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function freqToMidi(freq) {
+    return 69 + 12 * Math.log2(freq / 440);
+  }
+
+  function freqToNoteNameAndCents(freq) {
+    if (!freq || !isFinite(freq) || freq <= 0) return { name: "—", cents: 0, midi: 0 };
+
+    const midi = freqToMidi(freq);
+    const roundedMidi = Math.round(midi);
+    const cents = Math.round((midi - roundedMidi) * 100);
+    const name = noteNumberToName(roundedMidi);
+    return { name, cents, midi: roundedMidi };
+  }
+
+  // Build note options
+  function buildNotes() {
+    const notes = [];
+    for (let midi = 36; midi <= 84; midi++) {
+      notes.push({ midi, label: noteNumberToName(midi), freq: midiToFreq(midi) });
+    }
+
+    targetNoteSelect.innerHTML = "";
+    notes.forEach(n => {
+      const opt = document.createElement("option");
+      opt.value = n.midi;
+      opt.textContent = `${n.label} (${n.freq.toFixed(1)} Hz)`;
+      targetNoteSelect.appendChild(opt);
+    });
+
+    noteGuideList.innerHTML = "";
+    notes.forEach(n => {
+      const pill = document.createElement("span");
+      pill.className = "note-pill";
+      pill.textContent = n.label;
+      pill.title = `${n.freq.toFixed(1)} Hz`;
+      noteGuideList.appendChild(pill);
+    });
+  }
+
+  buildNotes();
+
+  function setTargetByVoiceRange() {
+    const range = voiceRangeSelect.value;
+    let defaultMidi = 60; // C4
+    if (range === "low") defaultMidi = 55; // G3
+    if (range === "mid") defaultMidi = 60; // C4
+    if (range === "high") defaultMidi = 67; // G4
+
+    targetNoteSelect.value = defaultMidi;
+    updateTargetFreq();
+  }
+
+  voiceRangeSelect.addEventListener("change", setTargetByVoiceRange);
+  targetNoteSelect.addEventListener("change", updateTargetFreq);
+
+  function updateTargetFreq() {
+    const midi = parseInt(targetNoteSelect.value, 10);
+    if (isNaN(midi)) return;
+    targetFreq = midiToFreq(midi);
+  }
+
+  setTargetByVoiceRange();
+
+  // Mic handling
+  micToggleBtn.addEventListener("click", async () => {
+    if (!micOn) {
+      try {
+        micStatus.textContent = "Requesting microphone access...";
+        
+        micStream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: false
+          } 
+        });
+        
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        
+        analyser = audioContext.createAnalyser();
+        analyser.fftSize = 4096; // Better pitch resolution
+        analyser.smoothingTimeConstant = 0.8;
+
+        const src = audioContext.createMediaStreamSource(micStream);
+        src.connect(analyser);
+
+        micOn = true;
+        micStatus.textContent = "Microphone: Active and listening";
+        micToggleBtn.textContent = "🎙️ Mic On";
+        micToggleBtn.classList.add("active");
+        
+        startPitchDetection();
+      } catch (err) {
+        console.error("Mic error:", err);
+        micStatus.textContent = "Couldn't access microphone. Check permissions and try again.";
+        noteReadout.textContent = "No microphone access – check browser settings.";
+      }
+    } else {
+      stopMic();
+    }
+  });
+
+  function stopMic() {
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    micOn = false;
+    micProcessing = false;
+    micStatus.textContent = "Microphone: Off";
+    micToggleBtn.textContent = "🎙️ Turn Mic On";
+    micToggleBtn.classList.remove("active");
+    noteReadout.textContent = "Microphone turned off";
+    resetSustain();
+    centrePitchMarker();
+  }
+
+  function resetSustain() {
+    sustaining = false;
+    sustainStart = 0;
+    currentSustain = 0;
+    sustainCurrent.textContent = "0.0s";
+  }
+
+  function startPitchDetection() {
+    if (!micOn || micProcessing) return;
+    micProcessing = true;
+
+    const bufferLength = analyser.frequencyBinCount;
+    const dataArray = new Float32Array(bufferLength);
+
+    function detect() {
+      if (!micOn) {
+        micProcessing = false;
+        return;
+      }
+
+      analyser.getFloatTimeDomainData(dataArray);
+      
+      const freq = detectPitch(dataArray, audioContext.sampleRate);
+
+      if (freq > 0 && freq >= 80 && freq <= 1000) {
+        lastFreq = freq;
+        const { name, cents, midi } = freqToNoteNameAndCents(freq);
+        noteReadout.textContent = `Singing: ${name} at ${freq.toFixed(1)} Hz (${cents >= 0 ? '+' : ''}${cents}¢)`;
+        
+        updatePitchMeter(freq);
+        updateSustainTracking(freq);
+      } else {
+        noteReadout.textContent = "Listening... (hum or sing a note)";
+        resetSustain();
+        centrePitchMarker();
+      }
+
+      requestAnimationFrame(detect);
+    }
+
+    detect();
+  }
+
+  // Improved autocorrelation pitch detection
+  function detectPitch(buffer, sampleRate) {
+    // Check RMS to avoid detecting silence
+    let rms = 0;
+    for (let i = 0; i < buffer.length; i++) {
+      rms += buffer[i] * buffer[i];
+    }
+    rms = Math.sqrt(rms / buffer.length);
+    
+    if (rms < 0.01) return -1; // Too quiet
+
+    // Autocorrelation
+    const SIZE = buffer.length;
+    const MAX_SAMPLES = Math.floor(SIZE / 2);
+    const correlations = new Float32Array(MAX_SAMPLES);
+
+    for (let lag = 0; lag < MAX_SAMPLES; lag++) {
+      let sum = 0;
+      for (let i = 0; i < MAX_SAMPLES; i++) {
+        sum += buffer[i] * buffer[i + lag];
+      }
+      correlations[lag] = sum;
+    }
+
+    // Find first dip
+    let d = 0;
+    while (d < MAX_SAMPLES && correlations[d] > correlations[d + 1]) {
+      d++;
+    }
+
+    // Find highest peak after dip
+    let maxValue = -1;
+    let maxIndex = -1;
+    for (let i = d; i < MAX_SAMPLES; i++) {
+      if (correlations[i] > maxValue) {
+        maxValue = correlations[i];
+        maxIndex = i;
+      }
+    }
+
+    if (maxIndex === -1 || maxValue < 0.01) return -1;
+
+    // Parabolic interpolation for better precision
+    let betterIndex = maxIndex;
+    if (maxIndex > 0 && maxIndex < MAX_SAMPLES - 1) {
+      const prev = correlations[maxIndex - 1];
+      const curr = correlations[maxIndex];
+      const next = correlations[maxIndex + 1];
+      const delta = (next - prev) / (2 * (2 * curr - next - prev));
+      betterIndex = maxIndex + delta;
+    }
+
+    const frequency = sampleRate / betterIndex;
+    
+    // Filter out unreasonable frequencies
+    if (frequency < 80 || frequency > 1000) return -1;
+    
+    return frequency;
+  }
+
+  function centrePitchMarker() {
+    pitchMarker.style.left = "50%";
+  }
+
+  function updatePitchMeter(freq) {
+    if (!targetFreq || !freq || freq <= 0) {
+      centrePitchMarker();
+      return;
+    }
+    
+    const centsDiff = 1200 * Math.log2(freq / targetFreq);
+    const clamped = Math.max(-MAX_METER_CENTS, Math.min(MAX_METER_CENTS, centsDiff));
+    const percentOffset = (clamped / MAX_METER_CENTS) * 45; // -45% to +45%
+    const leftPercent = 50 + percentOffset;
+    
+    pitchMarker.style.left = `${leftPercent}%`;
+  }
+
+  function updateSustainTracking(freq) {
+    if (!targetFreq || !freq || freq <= 0) {
+      if (sustaining && currentSustain >= 1.0) {
+        // Just finished a sustain
+        provideFeedback(currentSustain);
+      }
+      resetSustain();
+      return;
+    }
+    
+    const centsDiff = Math.abs(1200 * Math.log2(freq / targetFreq));
+    const now = performance.now();
+
+    if (centsDiff <= SUSTAIN_TOLERANCE_CENTS) {
+      if (!sustaining) {
+        // Starting new sustain
+        sustaining = true;
+        sustainStart = now;
+        attempts += 1;
+        sustainAttempts.textContent = attempts;
+      }
+      
+      currentSustain = (now - sustainStart) / 1000;
+      sustainCurrent.textContent = currentSustain.toFixed(1) + "s";
+      
+      if (currentSustain > bestSustain) {
+        bestSustain = currentSustain;
+        sustainBest.textContent = bestSustain.toFixed(1) + "s";
+        updateVagalState(bestSustain);
+        saveSingingStats();
+      }
+    } else {
+      if (sustaining && currentSustain >= 1.0) {
+        // Sustain ended
+        provideFeedback(currentSustain);
+      }
+      sustaining = false;
+      sustainStart = 0;
+      currentSustain = 0;
+      sustainCurrent.textContent = "0.0s";
+    }
+  }
+
+  function updateVagalState(duration) {
+    let state = "Building capacity";
+    
+    if (duration < 3) {
+      state = "Warming up";
+    } else if (duration < 5) {
+      state = "Getting stable";
+    } else if (duration < 8) {
+      state = "Good regulation";
+    } else if (duration < 12) {
+      state = "Strong vagal tone!";
+    } else {
+      state = "Excellent control!";
+    }
+    
+    vagalState.textContent = state;
+  }
+
+  function provideFeedback(duration) {
+    const messages = {
+      veryShort: [
+        "That's a start! Even 2 seconds counts.",
+        "You're finding your voice. Keep going.",
+        "Progress happens in small steps."
+      ],
+      short: [
+        "Nice! 3-4 seconds shows you're building control.",
+        "Good work! Your nervous system is responding.",
+        "You're developing stability – this is how it starts."
+      ],
+      medium: [
+        "Excellent! 5-7 seconds is solid progress.",
+        "Great control! Your vagal tone is improving.",
+        "Well done! You're in the sweet spot for regulation."
+      ],
+      good: [
+        "Outstanding! 8+ seconds is the goal – you're there!",
+        "This is excellent! Your nervous system is well-regulated.",
+        "Brilliant work! You've hit the therapeutic range."
+      ],
+      exceptional: [
+        "Incredible! 12+ seconds shows amazing nervous system capacity.",
+        "You're doing brilliantly! This level of control is impressive.",
+        "Wow! Your vagal regulation is very strong!"
+      ]
+    };
+
+    let category = "veryShort";
+    if (duration >= 12) category = "exceptional";
+    else if (duration >= 8) category = "good";
+    else if (duration >= 5) category = "medium";
+    else if (duration >= 3) category = "short";
+
+    const options = messages[category];
+    const message = options[Math.floor(Math.random() * options.length)];
+    encouragement.textContent = message;
+  }
+
+  // Tone generator
+  playToneBtn.addEventListener("click", () => {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    if (!oscPlaying) {
+      osc = audioContext.createOscillator();
+      oscGain = audioContext.createGain();
+      
+      oscGain.gain.value = 0;
+      oscGain.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + 0.05);
+      
+      osc.frequency.value = targetFreq || 440;
+      osc.type = "sine";
+      osc.connect(oscGain);
+      oscGain.connect(audioContext.destination);
+      osc.start();
+      
+      oscPlaying = true;
+      playToneBtn.textContent = "⏸ Stop Tone";
+      playToneBtn.classList.add("playing");
+    } else {
+      if (oscGain) {
+        oscGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.05);
+      }
+      
+      setTimeout(() => {
+        if (osc) {
+          osc.stop();
+          osc.disconnect();
+          osc = null;
+        }
+        if (oscGain) {
+          oscGain.disconnect();
+          oscGain = null;
+        }
+      }, 60);
+      
+      oscPlaying = false;
+      playToneBtn.textContent = "▶ Play Target Tone";
+      playToneBtn.classList.remove("playing");
+    }
+  });
+
+  // LocalStorage for stats
+  function saveSingingStats() {
+    try {
+      const payload = {
+        bestSustain,
+        attempts,
+        lastUpdated: new Date().toISOString()
+      };
+      localStorage.setItem("rtjSingingStats", JSON.stringify(payload));
+    } catch (e) {
+      console.warn("Couldn't save stats:", e);
+    }
+  }
+
+  function loadSingingStats() {
+    try {
+      const raw = localStorage.getItem("rtjSingingStats");
+      if (!raw) return;
+      
+      const data = JSON.parse(raw);
+      const lastUpdate = new Date(data.lastUpdated);
+      const now = new Date();
+      
+      // Reset daily
+      const hoursSince = (now - lastUpdate) / (1000 * 60 * 60);
+      if (hoursSince > 24) {
+        localStorage.removeItem("rtjSingingStats");
+        return;
+      }
+      
+      if (typeof data.bestSustain === "number") {
+        bestSustain = data.bestSustain;
+        sustainBest.textContent = bestSustain.toFixed(1) + "s";
+        updateVagalState(bestSustain);
+      }
+      if (typeof data.attempts === "number") {
+        attempts = data.attempts;
+        sustainAttempts.textContent = attempts;
+      }
+    } catch (e) {
+      console.warn("Couldn't load stats:", e);
+    }
+  }
+
+  loadSingingStats();
+});
+  </script>
+</body>
+</html>
